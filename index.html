@@ -1,0 +1,293 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta
+      name="description"
+      content="Build a small Selenium Python page object from validated field definitions. Preview a matching local form and update element IDs without changing test method names."
+    />
+    <title>Selenium Page Object Model Generator for Python | Wirebrain</title>
+    <link rel="canonical" href="https://onchainalpha.github.io/selenium-page-object-model/" />
+    <link rel="stylesheet" href="demo.css" />
+    <script src="model.js"></script>
+    <style>
+      body {
+        --accent: #c6b7ff;
+      }
+      .row {
+        gap: 10px;
+        flex-wrap: wrap;
+      }
+      .grid {
+        margin-top: 24px;
+      }
+      .toolbar {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        flex-wrap: wrap;
+        margin: 15px 0;
+      }
+      button,
+      select,
+      input[type="text"],
+      textarea {
+        font: inherit;
+        padding: 8px 12px;
+        border-radius: 6px;
+        border: 1px solid #465963;
+        background: var(--bg);
+        color: inherit;
+        max-width: 100%;
+        min-width: 0;
+      }
+      button {
+        color: var(--accent);
+        font-size: 14px;
+      }
+      button.primary {
+        background: var(--accent);
+        color: var(--bg);
+        font-weight: 600;
+      }
+      button:disabled {
+        opacity: 0.55;
+        cursor: default;
+      }
+      textarea,
+      pre {
+        font: 14px/1.5 var(--mono);
+        white-space: pre-wrap;
+        overflow-wrap: anywhere;
+        margin: 9px 0;
+        width: 100%;
+        display: block;
+      }
+      textarea {
+        resize: vertical;
+      }
+      pre {
+        border: 1px solid var(--line);
+        background: var(--bg);
+        padding: 14px;
+        border-radius: 8px;
+        max-height: 355px;
+        overflow: auto;
+      }
+      select,
+      input[type="text"] {
+        width: 100%;
+        height: auto;
+        margin: 6px 0 0;
+      }
+      input[type="text"] {
+        cursor: text;
+      }
+      input[type="range"] {
+        width: 100%;
+        display: block;
+        min-width: 0;
+        margin: 8px 0 16px;
+      }
+      .field {
+        display: block;
+        margin: 12px 0;
+        font-size: 15px;
+      }
+      .check {
+        margin: 14px 0;
+        font-size: 15px;
+      }
+      .check input {
+        flex-shrink: 0;
+      }
+      .step {
+        border-top: 1px solid var(--line);
+        padding: 13px 0;
+      }
+      .step p,
+      .explain {
+        font-size: 14px;
+        white-space: pre-wrap;
+        margin-top: 5px;
+      }
+      .step strong {
+        font-weight: 500;
+        line-height: 1.35;
+        font-size: 17px;
+      }
+      .step .tag {
+        display: block;
+        margin-bottom: 5px;
+      }
+      .warn {
+        color: var(--warm);
+      }
+      .tag,
+      #result,
+      strong,
+      p,
+      code,
+      article {
+        overflow-wrap: anywhere;
+      }
+      article h2 {
+        margin-bottom: 12px;
+      }
+      .row h2 {
+        margin-bottom: 0;
+      }
+      article .row:first-child {
+        margin-bottom: 16px;
+      }
+      @media (max-width: 500px) {
+        select,
+        button,
+        input[type="text"],
+        textarea,
+        pre {
+          font-size: 13px;
+        }
+        button {
+          padding: 7px 10px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <header>
+        <a class="brand" href="https://wirebrain.onchainbureau.com/">
+          <svg
+            aria-hidden="true"
+            xmlns="http://www.w3.org/2000/svg"
+            viewBox="0 0 16 16"
+            width="32"
+            height="32"
+          >
+            <rect width="16" height="16" fill="#07090B" />
+            <path
+              fill="#F3F2ED"
+              d="M8,2L10.25,2C11.955,2 13,3.045 13,4.75L13,6.25L11.75,7.5L14,9L14,11.25C14,12.955 12.955,14 11.25,14L8,14ZM4.75,2L6,2L6,14L4.75,14C3.045,14 2,12.955 2,11.25L2,4.75C2,3.045 3.045,2 4.75,2Z"
+            />
+          </svg>
+          Wirebrain <span>by Onchain Bureau</span>
+        </a>
+        <span class="tag">Selenium / Page objects</span>
+      </header>
+      <h1>Keep locators <em>in one place.</em></h1>
+      <p class="lead">
+        Define the fields of a fictional workshop form and inspect the matching Python page object.
+        Change an element ID while keeping the test method stable.
+      </p>
+      <noscript>Turn on JavaScript to try this example.</noscript>
+      <div class="grid">
+        <article>
+          <div class="row">
+            <h2>Field definitions</h2>
+            <button id="reset">Reset</button>
+          </div>
+          <label class="field"
+            >Method name | ID suffix | Type<textarea
+              id="fields"
+              rows="4"
+              maxlength="800"
+              spellcheck="false"
+            >
+guest | guest-name | text
+kit | materials | checkbox</textarea
+            >
+          </label>
+          <div class="toolbar">
+            <button id="rename">Rename locator</button><button id="duplicate">Duplicate ID</button>
+          </div>
+          <div class="step">
+            <span class="tag">Generated fixture</span>
+            <div id="preview"></div>
+          </div>
+        </article>
+        <article>
+          <div class="row">
+            <h2>Python page object</h2>
+            <span class="tag">Preview</span>
+          </div>
+          <pre id="code"></pre>
+          <p class="explain">
+            Pass strings to text setters and booleans to checkbox setters. Keep assertions in your
+            test.
+          </p>
+        </article>
+      </div>
+      <p class="result" id="result" role="status"></p>
+      <p class="note">
+        The generated methods fill local fields. The test owns its assertions. No code from the
+        editor is run. Independent Wirebrain simulation. The page uses local JavaScript and never
+        starts Selenium or opens another browser.
+      </p>
+    </main>
+    <footer>
+      <p>
+        Want the rest of the code?
+        <a href="mailto:info@onchainbureau.com?subject=GitHub%20%2F%20selenium-page-object-model"
+          >Email Onchain Bureau</a
+        >
+        or ask about joining <a href="https://t.me/web3bdhub">Web3 BD Hub</a> by referral.
+      </p>
+      <a href="https://wirebrain.onchainbureau.com/">Explore Wirebrain ↗</a>
+    </footer>
+    <script>
+      const get = (id) => document.getElementById(id);
+      const put = (id, value) => {
+        get(id).textContent = value;
+      };
+      const input = get("fields");
+      function render() {
+        get("preview").replaceChildren();
+        try {
+          const { fields, code } = buildPage(input.value);
+          for (const field of fields) {
+            const label = document.createElement("label");
+            label.className = field.type === "text" ? "field" : "check";
+            const control = document.createElement("input");
+            control.type = field.type;
+            control.id = field.id;
+            control.autocomplete = "off";
+            const title = field.name.replaceAll("_", " ") + " · #" + field.id;
+            if (field.type === "text") label.append(title, control);
+            else label.append(control, title);
+            get("preview").append(label);
+          }
+          put("code", code);
+          put(
+            "result",
+            "Generated " +
+              fields.length +
+              " setter" +
+              (fields.length === 1 ? "" : "s") +
+              ". First locator · #" +
+              fields[0].id +
+              ".",
+          );
+        } catch (error) {
+          put("code", "Fix the field definitions to regenerate this class.");
+          put("result", error.message);
+        }
+      }
+      input.oninput = render;
+      get("reset").onclick = () => {
+        input.value = input.defaultValue;
+        render();
+      };
+      get("rename").onclick = () => {
+        input.value = input.defaultValue.replace("guest-name", "guest-label");
+        render();
+      };
+      get("duplicate").onclick = () => {
+        input.value = input.defaultValue.replace("materials", "guest-name");
+        render();
+      };
+      render();
+    </script>
+  </body>
+</html>
